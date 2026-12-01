@@ -6,6 +6,48 @@ import java.util.stream.IntStream;
 
 public class MainClassForExercises0009 {
 
+    public static int[][] mergeOverlap(int[][] intervals2DArray){
+
+        //Edge cases
+        if(intervals2DArray == null || intervals2DArray.length <= 1){
+            return intervals2DArray;
+        }
+
+        //int[][] intervals2DArray = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+
+        //Sort from starting
+        Arrays.sort(intervals2DArray, (a,b) -> Integer.compare(a[0], b[0]));
+
+        //Merge overlap logic
+        List<int[]> listOf1DResultArray = new ArrayList<>();
+
+        int[] current1DArray = intervals2DArray[0];
+
+        for(int i=1; i< intervals2DArray.length; i++){
+
+            //next1DArray
+            int[] next1DArray = intervals2DArray[i];
+
+            //If the current1DArray end overlaps with next1DArray
+            if(current1DArray[1] >= next1DArray[0]){
+                current1DArray[1] = Math.max(current1DArray[1], next1DArray[1]);
+            }else{
+                listOf1DResultArray.add(current1DArray);
+                current1DArray = next1DArray;
+            }
+
+
+
+        }
+
+        //Add the last current1DArray in the list
+        listOf1DResultArray.add(current1DArray);
+
+        //Convert List of 1D Array into 2D Array and then return
+        return listOf1DResultArray.toArray(new int[listOf1DResultArray.size()][]);
+
+    }
+
     //For practice purpose : These are created for ready to use. In actual interview, you need to create - START
     public static record Employee(
             int id,
@@ -365,7 +407,17 @@ public class MainClassForExercises0009 {
         /*
         12. Merge Overlapping Intervals: Given a collection of intervals (e.g., [1,3], [2,6], [8,10]),
         merge all overlapping intervals to output [1,6], [8,10]. (Tests sorting and custom collection logic).
-*/
+        */
+
+        int[][] intervals2DArray = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+
+        int[][] result2DArray = mergeOverlap(intervals2DArray);
+
+        System.out.println("result2DArray : "+Arrays.deepToString(result2DArray));
+        //Time Complexity : O(n log n), Space Complexity : O(n)
+
+
+
         //For practice purpose : These are created for ready to use. In actual interview, you need to create - START
 
 
@@ -388,7 +440,7 @@ public class MainClassForExercises0009 {
 
 
 
-        int[][] intervals = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+
 
         //For practice purpose : These are created for ready to use. In actual interview, you need to create - END
 
