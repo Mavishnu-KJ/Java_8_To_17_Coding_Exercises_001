@@ -1,12 +1,49 @@
 package exercises0008;
 
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class MainClassForExercises0008 {
+
+    public static int[][] mergeOverlap(int[][] intervals2DArray){
+
+        //Edge cases
+        if(intervals2DArray == null || intervals2DArray.length <=1){
+            return intervals2DArray;
+        }
+
+        //Sort the intervals2DArray from start
+        Arrays.sort(intervals2DArray, (a,b) -> Integer.compare(a[0], b[0]));
+
+        //Overlap logic
+        List<int[]> listOfInteger1DArray = new ArrayList<>();
+
+        int[] current1DArray = intervals2DArray[0];
+
+        //int[][] intervals2DArray = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+
+        for(int i=1; i<intervals2DArray.length; i++){
+
+            //next1DArray
+            int[] next1DArray = intervals2DArray[i];
+
+            //if current1DArray end overlaps with next1DArray
+            if(current1DArray[1] >= next1DArray[0]){
+                current1DArray[1] = Math.max(current1DArray[1], next1DArray[1]);
+            }else{
+                listOfInteger1DArray.add(current1DArray);
+                current1DArray = next1DArray;
+            }
+
+        }
+
+        //Add the last current1DArray in the list
+        listOfInteger1DArray.add(current1DArray);
+
+        //Convert the listOf1DArray into 2DArray and then return
+        return listOfInteger1DArray.toArray(new int [listOfInteger1DArray.size()][]);
+
+    }
 
     //For practice purpose : These are created for ready to use. In actual interview, you need to create - START
     public static record Employee(
@@ -164,8 +201,9 @@ public class MainClassForExercises0008 {
 
         String binaryNumber = "0011000";
 
-        int[][] intervals = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
-
+        int[][] intervals2DArray = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+        int[][] merged2DArray = mergeOverlap(intervals2DArray);
+        System.out.println("merged2DArray : "+Arrays.deepToString(merged2DArray));
         //For practice purpose : These are created for ready to use. In actual interview, you need to create - END
 
         //Start Coding from here
