@@ -137,7 +137,9 @@ public class MainClassForExercises0001 {
 
         String binaryNumber = "0011000";
 
-        int[][] intervals = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+        int[][] intervals2DArray = {{1,3}, {2,6}, {8,10}, {15,18}, {9,11}};
+        //Time Complexity : O(n log n), Space Complexity : O(n)
+
 
         //For practice purpose : These are created for ready to use. In actual interview, you need to create - END
 
