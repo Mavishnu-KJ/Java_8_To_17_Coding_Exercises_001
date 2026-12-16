@@ -1,7 +1,7 @@
 package exercises0010;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class MainClassForExercises0010 {
 
@@ -46,19 +46,185 @@ public class MainClassForExercises0010 {
             => Highest paid employee using Collectors.reducing
             => Second highest paid employee
 
+        */
+
+        List<Employee> employeeList = Arrays.asList(
+                new Employee(7, "Dhoni", "WK Plus Batting", 777777.0),
+                new Employee(10, "Sachin", "Cricket", 888888.0),
+                new Employee(18, "Virat Kohli", "Batting", 666666.0),
+                new Employee(7, "Dhawan", "Batting", 444444.0),
+                new Employee(7, "Yuvraj", "All Rounder", 777777.0),
+                new Employee(7, "KL Rahul", "WK Plus Batting", 555555.0),
+                new Employee(7, "Jadeja", "All Rounder", 444444.0)
+        );
+
+        //Highest paid employee
+        Map<String, Employee> highestPaidEmployeeMap = employeeList.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::department,
+                        Collectors.maxBy(Comparator.comparingDouble(Employee::salary))
+                )).entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().orElse(null)
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Highest paid employee map");
+        highestPaidEmployeeMap.forEach((dept, emp) -> {
+            System.out.println(dept+" - "+emp);
+        });
+
+        //Highest paid employee using Collectors.reducing
+        Map<String, Employee> highestPaidEmployeeMap1 = employeeList.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::department,
+                        Collectors.reducing((e1, e2) -> e2.salary() > e1.salary() ? e2 : e1)
+                )).entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().orElse(null)
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Highest paid employee map using Collectors.reducing");
+        highestPaidEmployeeMap1.forEach((dept, emp) -> {
+            System.out.println(dept+" - "+emp);
+        });
+
+        //Second highest paid employee
+        Map<String, Employee> secondHighestPaidEmployeeMap = employeeList.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::department,
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> {
+                                    if(list.size() < 2) {
+                                        return null;
+                                    }
+
+                                    list.sort((e1, e2) -> Double.compare(e2.salary(), e1.salary()));
+                                    return list.get(1);
+                                }
+                        )
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Second Highest paid employee map");
+        secondHighestPaidEmployeeMap.forEach((dept, emp) -> {
+            //if(emp != null)
+                System.out.println(dept+" - "+emp);
+        });
+
+        /*
         02. Frequency Count: Given a string, find the frequency of each character,
         and filter out the top 3 most frequent elements using Streams.
 
             => Using Set
             => Using Map (Show with frequency)
 
+        */
+
+        String str = "aaabbbbbbcccdddd";
+
+        //Using Set
+        Set<Character> top3MostFrequentElementSet = str.chars()
+                .mapToObj(c -> (char) c)
+                .collect(Collectors.groupingBy(
+                        c -> c,
+                        Collectors.counting()
+                )).entrySet().stream()
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
+                .limit(3)
+                .map(entry -> entry.getKey())
+                .collect(Collectors.toCollection(
+                        LinkedHashSet::new
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Top 3 most frequent elements using Set");
+        top3MostFrequentElementSet.forEach((element) -> {
+            System.out.println(element);
+        });
+
+        //Using Map (Show with frequency)
+        Map<Character, Integer> top3MostFrequentElementMap = str.chars()
+                .mapToObj(c -> (char) c)
+                .collect(Collectors.groupingBy(
+                        c -> c,
+                        Collectors.counting()
+                )).entrySet().stream()
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
+                .limit(3)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().intValue(),
+                        (existing, duplicate) -> existing,
+                        LinkedHashMap::new
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Top 3 most frequent elements using Map (Show with frequency)");
+        top3MostFrequentElementMap.forEach((element, frequency) -> {
+            System.out.println(element+" repeated "+frequency+" times");
+        });
+
+        /*
         03. Frequency Count: Given a list of words, find the frequency of each word,
         and filter out the top 3 most frequent elements using Streams.
+        */
 
+        List<String> wordList = Arrays.asList(
+                "banana", "banana", "apple", "orange", "banana",
+                "banana", "orange", "banana", "apple", "orange"
+        );
+
+        Map<String, Integer> top3MostFrequentWordMap = wordList.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(
+                        s -> s,
+                        Collectors.counting()
+                )).entrySet().stream()
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
+                .limit(3)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().intValue(),
+                        (existing, duplicate) -> existing,
+                        LinkedHashMap::new
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("Top 3 most frequent word using Map (Show with frequency)");
+        top3MostFrequentWordMap.forEach((word, frequency) -> {
+            System.out.println(word+" repeated "+frequency+" times");
+        });
+
+        /*
         04. Flattening Nested Collections: Given a list of Order objects,
         where each order contains a list of Item objects, extract a distinct,
-        sorted list of all item names across all orders using flatMap.
+        sorted list of all item names DESC across all orders using flatMap.
+        */
 
+        List<Order> orderList = List.of(
+                new Order(List.of(new Item("Keyboard"), new Item("Mouse"))),
+                new Order(List.of(new Item("Laptop"), new Item("Bag"))),
+                new Order(List.of(new Item("Keyboard"), new Item("Mobile"))),
+                new Order(List.of(new Item("Tab"), new Item("Mouse"))),
+                new Order(List.of(new Item("Pen")))
+        );
+
+        Set<String> distinctItemNameSortedDescSet = orderList.stream()
+                .flatMap(order -> order.itemList().stream())
+                .map(item -> item.itemName())
+                .collect(Collectors.toCollection(
+                        () -> new TreeSet<>(Collections.reverseOrder())
+                ));
+
+        System.out.println("=".repeat(50));
+        System.out.println("distinctItemNameSortedDescSet : "+distinctItemNameSortedDescSet);
+
+        /*
         05. Partitioning Data: Given a list of transactions,
         partition them into two groups (e.g., transactions above ₹50,000 and below) and
         calculate the average transaction amount for each group simultaneously.
@@ -91,30 +257,13 @@ public class MainClassForExercises0010 {
 */
         //For practice purpose : These are created for ready to use. In actual interview, you need to create - START
 
-        List<Employee> employeeList = Arrays.asList(
-                new Employee(7, "Dhoni", "WK Plus Batting", 777777.0),
-                new Employee(10, "Sachin", "Cricket", 888888.0),
-                new Employee(18, "Virat Kohli", "Batting", 666666.0),
-                new Employee(7, "Dhawan", "Batting", 444444.0),
-                new Employee(7, "Yuvraj", "All Rounder", 777777.0),
-                new Employee(7, "KL Rahul", "WK Plus Batting", 555555.0),
-                new Employee(7, "Jadeja", "All Rounder", 444444.0)
-        );
 
-        String str = "aaabbbbbbcccdddd";
 
-        List<String> wordList = Arrays.asList(
-                "banana", "banana", "apple", "orange", "banana",
-                "banana", "orange", "banana", "apple", "orange"
-        );
 
-        List<Order> orderList = List.of(
-                new Order(List.of(new Item("Keyboard"), new Item("Mouse"))),
-                new Order(List.of(new Item("Laptop"), new Item("Bag"))),
-                new Order(List.of(new Item("Keyboard"), new Item("Mobile"))),
-                new Order(List.of(new Item("Tab"), new Item("Mouse"))),
-                new Order(List.of(new Item("Pen")))
-        );
+
+
+
+
 
         List<Transaction> transactionList = List.of(
                 new Transaction("10", 80000.0),
